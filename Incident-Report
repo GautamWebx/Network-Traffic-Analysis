@@ -1,20 +1,20 @@
 # Incident Report: Malicious PowerShell Dropper & C2 Beaconing
 
-# 1. Executive Summary
+1. Executive Summary
 * Incident ID: NTA-001
 * PCAP Source: `2026-11-10-traffic-analysis-exercise.pcap`
 * Severity: High
 * Verdict: True Positive (Malicious)
 * Summary: Internal workstation `DESKTOP-5OMVI3L` (`10.11.10.147`), operated by user `edward.winslow`, used Windows PowerShell to download an obfuscated malicious script (`trojan.boxter/alien`) from `vericheckusgo[.]com` (`96.62.224[.]200`). Following the download, the host initiated repeated HTTP POST requests to `93.152.209[.]36` over port 443 (`fakeurl.htm`), indicating active Command & Control (C2) communication.
 
-# 2. Affected Asset & User Details
+2. Affected Asset & User Details
 * Hostname: `DESKTOP-5OMVI3L`
 * Internal IP: `10.11.10.147`
 * MAC Address: `00:12:f0:e5:17:43`
 * Username: `edward.winslow`
 * AD Domain / Realm: `THELUCKYTURKEY` (Domain Controller: `10.11.10.10`)
 
-# 3. Investigation Timeline & Findings
+3. Investigation Timeline & Findings
 1. Host & User Identification:
    * Filtered NetBIOS/Browser traffic (`browser.response_computer_name`) to map `10.11.10.147` to `DESKTOP-5OMVI3L`.
    * Filtered Kerberos traffic (`kerberos.cname_string == 1 and !(kerberos.CNameString contains "$")`) to identify the active user `edward.winslow` on domain `THELUCKYTURKEY`.
@@ -26,19 +26,19 @@
    * `file %2f` revealed ASCII text with very long lines (4912 chars), characteristic of obfuscated PowerShell.
    * VirusTotal confirmed `%2f` as malicious (**22/58 detections**, `trojan.boxter/alien`), with sandbox analysis showing dropped executables (`PE_EXE`, `PE_DLL`), persistence, WMI calls, and 5 High-severity IDS alerts.
 
-# 4. Indicators of Compromise (IOCs)
+4. Indicators of Compromise (IOCs)
 | Domain | `vericheckusgo[.]com` | Payload delivery host (PowerShell GET) |
 | IP Address | `96.62.224[.]200` | Hosted malicious script & `5555.mp4` |
 | IP Address | `93.152.209[.]36` | Suspected C2 server (`POST /fakeurl.htm` on port 443) |
 | SHA-256 (`%2f`) | `998778d2ccb8b0fea3c24388cc29b48f836167f63c452e24520683ea90596409` | Malicious (22/58 VT — `trojan.boxter/alien`) |
 | SHA-256 (`5555.mp4`) | `28982b1bb2c69394cb2fe0b77e1452f36ffc919f3af32ff4b74fb82cc42e2082` | Secondary downloaded MP4 file |
 
-# 5. MITRE ATT&CK Mapping
+5. MITRE ATT&CK Mapping
 * Execution: Command and Scripting Interpreter: PowerShell (`T1059.001`)
 * Command and Control: Application Layer Protocol: Web Protocols (`T1071.001`) / Non-Standard Port (`T1571`)
 * Defense Evasion: Obfuscated Files or Information (`T1027`)
 
-# 6. Containment & Recommendations
+6. Containment & Recommendations
 * Immediate Containment: Isolate `DESKTOP-5OMVI3L` (`10.11.10.147`) from the network via EDR.
 * Network Blocking: Block `96.62.224[.]200`, `93.152.209[.]36`, and `vericheckusgo[.]com` at the perimeter firewall/proxy.
 * Account Action: Force password reset and revoke active Kerberos/session tokens for `edward.winslow`.
