@@ -1,4 +1,4 @@
-Project 01: Network Traffic Analysis (PCAP Investigation) 
+Project 01: Network Traffic Analysis (PCAP Investigation)
 
 # Objective
 Investigate a real-world malicious packet capture (`2026-11-10-traffic-analysis-exercise.pcap`) to identify the compromised host and user, isolate suspicious HTTP/C2 traffic, extract payloads, and verify indicators of compromise (IOCs) using threat intelligence.
